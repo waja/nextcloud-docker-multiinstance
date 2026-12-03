@@ -57,7 +57,7 @@ Plan a maintenance window for all instances.
 
 5. Deploy the updated shared Compose configuration.
 
-6. Start every instance:
+7. Start every instance:
 
    ```sh
    systemctl start nextcloud-<instance>.service
@@ -101,7 +101,13 @@ For planned manual restarts, stop or drain Nextcloud requests first, then restar
 
 4. Restore the previous shared Compose definition using `redis:8-alpine`. This change affects all instances because they share the Compose file.
 
-5. Do not mount any old `./data/redis/data` directory. Start each Redis service with its own new, empty directory (for example, `./data/redis-rollback/data:/data`). Do not load old Redis snapshots because their format may be incompatible with the current Redis version or contain stale cache or file-lock state.
+5. Change the Redis host in every instance's `config.php` back to `nextcloud-redis` before starting the instances:
+
+   ```sh
+   find /srv/docker/nextcloud -path '*/data/nextcloud/config/config.php' -type f -exec sed -i "s/'host' => 'nextcloud-valkey'/'host' => 'nextcloud-redis'/g" {} +
+   ```
+
+6. Do not mount any old `./data/redis/data` directory. Start each Redis service with its own new, empty directory (for example, `./data/redis-rollback/data:/data`). Do not load old Redis snapshots because their format may be incompatible with the current Redis version or contain stale cache or file-lock state.
 
 6. Start every instance:
 
@@ -111,4 +117,4 @@ For planned manual restarts, stop or drain Nextcloud requests first, then restar
 
    This recreates the containers with the rollback configuration.
 
-7. Once Nextcloud is running, disable maintenance mode in instances where it was enabled and verify service health.
+8. Once Nextcloud is running, disable maintenance mode in instances where it was enabled and verify service health.
