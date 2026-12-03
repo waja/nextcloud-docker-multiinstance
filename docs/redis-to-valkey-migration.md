@@ -4,13 +4,13 @@ This guide describes how to migrate an existing deployment from Redis to Valkey 
 
 ## Current cache setup
 
-The cache service runs `valkey/valkey:9-alpine` but keeps the Compose service name `nextcloud-redis` and port `6379`. Existing Nextcloud `config.php` settings therefore remain unchanged.
+The cache service runs `valkey/valkey:9-alpine` but uses the Compose service name `nextcloud-valkey` and port `6379`. Existing Nextcloud `config.php` settings therefore remain unchanged.
 
 Valkey remains a persistent cache and file-locking backend, as Redis was before the migration:
 
 - RDB snapshots are enabled (Valkey default); AOF remains disabled.
 - Each instance uses a fresh `./data/valkey/data` directory for Valkey persistence.
-- The existing Redis backup job is retained and backs up Valkey through the `nextcloud-redis` service.
+- The existing Redis backup job is retained and backs up Valkey through the `nextcloud-valkey` service.
 - Do not reuse the old `./data/redis/data` directory or copy persistence files into Valkey.
 
 Redis Community Edition 7.4 and later (including Redis 8) produce RDB and AOF persistence files that are incompatible with Valkey. Valkey supports the Redis OSS 7.2 persistence format. Keep the old Redis directory untouched for inspection. The new Valkey instance starts with an empty data directory and creates its own RDB snapshots.
@@ -41,9 +41,23 @@ Plan a maintenance window for all instances.
 
    Do not restart any instance while changing the shared Compose file.
 
-4. Deploy the updated shared Compose configuration.
+4. Update the Redis host in every instance's Nextcloud configuration to the new Compose service name. Run this once on the Docker host; it changes only matching Redis host entries:
 
-5. Start every instance:
+   ```sh
+   find /srv/docker/nextcloud -path '*/data/nextcloud/config/config.php' -type f -exec sed -i "s/'host' => 'nextcloud-redis'/'host' => 'nextcloud-valkey'/g" {} +
+   ```
+
+   Check the result before continuing:
+
+   ```sh
+   grep -R "'host' => 'nextcloud-redis'\|'host' => 'nextcloud-valkey'" /srv/docker/nextcloud/*/data/nextcloud/config/config.php
+   ```
+
+   Every instance should now point to `nextcloud-valkey`. If your instance root differs, adjust `/srv/docker/nextcloud` accordingly.
+
+5. Deploy the updated shared Compose configuration.
+
+6. Start every instance:
 
    ```sh
    systemctl start nextcloud-<instance>.service
@@ -51,7 +65,7 @@ Plan a maintenance window for all instances.
 
    The systemd unit runs Compose `down`, `pull`, and `up -d`, so it recreates the containers and applies the new image and mounts. Do not use `docker-compose start` for this migration; it would only start existing containers without applying the updated configuration.
 
-6. Disable maintenance mode in each instance:
+7. Disable maintenance mode in each instance:
 
    ```sh
    docker-compose exec nextcloud occ maintenance:mode --off
