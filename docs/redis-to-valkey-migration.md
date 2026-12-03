@@ -109,7 +109,7 @@ For planned manual restarts, stop or drain Nextcloud requests first, then restar
 
 6. Do not mount any old `./data/redis/data` directory. Start each Redis service with its own new, empty directory (for example, `./data/redis-rollback/data:/data`). Do not load old Redis snapshots because their format may be incompatible with the current Redis version or contain stale cache or file-lock state.
 
-6. Start every instance:
+7. Start every instance:
 
    ```sh
    systemctl start nextcloud-<instance>.service
