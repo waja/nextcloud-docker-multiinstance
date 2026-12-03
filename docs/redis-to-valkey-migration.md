@@ -4,7 +4,7 @@ This guide describes how to migrate an existing deployment from Redis to Valkey 
 
 ## Current cache setup
 
-The cache service runs `valkey/valkey:9-alpine` but uses the Compose service name `nextcloud-valkey` and port `6379`. Existing Nextcloud `config.php` settings therefore remain unchanged.
+The cache service runs `valkey/valkey:9-alpine` under the Compose service name `nextcloud-valkey` on port `6379`. Existing instances must update the Redis host in their Nextcloud `config.php` from `nextcloud-redis` to `nextcloud-valkey` as part of this migration.
 
 Valkey remains a persistent cache and file-locking backend, as Redis was before the migration:
 
@@ -17,7 +17,7 @@ Redis Community Edition 7.4 and later (including Redis 8) produce RDB and AOF pe
 
 ## Before you start
 
-**The Compose file is shared by all instances.** The deployment script creates symlinks from each instance to the same central `container.conf/docker-compose.yml`. Changing that file changes the configuration used by every instance the next time it is started or recreated. This is a coordinated migration, not a per-instance rollout. Do not migrate one instance while leaving other instances running with the old Redis service.
+**The Compose file is shared by all instances.** The deployment script creates symlinks from each instance to the same central `container.conf/docker-compose.yml`. Changing that file changes the configuration used by every instance the next time it is started or recreated. This is a coordinated migration, not a per-instance rollout. Do not migrate one instance while leaving other instances running with the old Redis service or old configuration.
 
 Plan a maintenance window for all instances.
 
