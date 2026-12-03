@@ -13,7 +13,7 @@ services:
       - traefik.http.services.${TRAEFIK_PROJECT}-${TRAEFIK_SERVICE_01}-${TRAEFIK_HASH}.loadbalancer.server.port=8888
     links:
       - nextcloud-db:nextcloud-db   # If using MySQL
-      - nextcloud-redis:nextcloud-redis # If using Redis
+      - nextcloud-valkey:nextcloud-valkey # If using Redis
     environment:
       - UID=1000
       - GID=1000
@@ -37,7 +37,7 @@ services:
       start_period: 40s
     depends_on:
       - nextcloud-db
-      - nextcloud-redis
+      - nextcloud-valkey
     networks:
       - default
       - system_traefik
@@ -77,7 +77,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
 
-  nextcloud-redis:
+  nextcloud-valkey:
     image: valkey/valkey:9-alpine
     labels:
       com.centurylinklabs.watchtower.enable: "true"
@@ -100,7 +100,7 @@ services:
       - com.centurylinklabs.watchtower.enable=true
     links:
       - nextcloud-db:nextcloud-db
-      - nextcloud-redis:nextcloud-redis
+      - nextcloud-valkey:nextcloud-valkey
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /etc/timezone:/etc/timezone:ro
@@ -108,7 +108,7 @@ services:
       #- ./post-script.sh:/assets/custom-scripts/post-script.sh
     depends_on:
       - nextcloud-db
-      - nextcloud-redis
+      - nextcloud-valkey
     restart: unless-stopped
     environment:
       - TIMEZONE=Europe/Berlin
@@ -126,7 +126,7 @@ services:
       - DB01_PASS=${MYSQL_PASSWORD}
       - DB01_BACKUP_BEGIN=+1
       - DB02_TYPE=redis
-      - DB02_HOST=nextcloud-redis
+      - DB02_HOST=nextcloud-valkey
       - DB02_NAME=ALL
       - DB02_BACKUP_BEGIN=+1
   nextcloud-nc-backup:
