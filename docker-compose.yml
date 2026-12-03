@@ -13,7 +13,7 @@ services:
       - traefik.http.services.${TRAEFIK_PROJECT}-${TRAEFIK_SERVICE_01}-${TRAEFIK_HASH}.loadbalancer.server.port=8888
     links:
       - nextcloud-db:nextcloud-db   # If using MySQL
-      - nextcloud-valkey:nextcloud-valkey # If using Redis
+      - nextcloud-valkey:nextcloud-valkey # Valkey
     environment:
       - UID=1000
       - GID=1000
