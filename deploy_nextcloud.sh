@@ -4,6 +4,13 @@ BASE_DIR="/srv/docker/nextcloud"
 while [[ ! ${NAME} || -z "${NAME}" ]]; do
         read -p 'Hostname (<host>): ' NAME
 done
+
+# This script provisions new instances; never overwrite an existing instance.
+if [[ -e "${BASE_DIR}/${NAME}" || -L "${BASE_DIR}/${NAME}" ]]; then
+        echo "ERROR: instance ${NAME} already exists; refusing to overwrite it." >&2
+        exit 1
+fi
+
 HASH="$(tr -dc A-Za-z0-9 </dev/urandom | head -c 12 ; echo '')"
 MYSQL_ROOT_PASSWORD="$(tr -dc A-Za-z0-9 </dev/urandom | head -c 12 ; echo '')"
 MYSQL_PASSWORD="$(tr -dc A-Za-z0-9 </dev/urandom | head -c 12 ; echo '')"
