@@ -5,9 +5,9 @@ while [[ ! ${NAME} || -z "${NAME}" ]]; do
         read -p 'Hostname (<host>): ' NAME
 done
 
-# This script provisions new instances; never overwrite an existing instance.
-if [[ -e "${BASE_DIR}/${NAME}" || -L "${BASE_DIR}/${NAME}" ]]; then
-        echo "ERROR: instance ${NAME} already exists; refusing to overwrite it." >&2
+# Atomically reserve the instance directory; never overwrite or provision it twice.
+if ! mkdir "${BASE_DIR}/${NAME}" 2>/dev/null; then
+        echo "ERROR: instance ${NAME} already exists or cannot be reserved; refusing to overwrite it." >&2
         exit 1
 fi
 
