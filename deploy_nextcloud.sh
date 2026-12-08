@@ -23,7 +23,7 @@ for DIR in data/nextcloud/php-sessions data/nextcloud/logs/php data/nextcloud/lo
 	mkdir -p ${BASE_DIR}/${NAME}/${DIR}
 	chown 1000:1000 ${BASE_DIR}/${NAME}/${DIR}
 done
-for DIR in data/calcardbackup data/db-backups data/mysql data/redis; do
+for DIR in data/calcardbackup data/db-backups data/mysql data/valkey; do
 	mkdir -p ${BASE_DIR}/${NAME}/${DIR}
 done
 ln -s ../../container.conf/update.sh ${BASE_DIR}/${NAME}/container.conf/update.sh

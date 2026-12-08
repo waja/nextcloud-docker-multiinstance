@@ -2,14 +2,14 @@
 DC="docker-compose"
 DC_COMMAND="exec"
 NEXTCLOUD_CONTAINER_NAME="nextcloud"
-REDIS_CONTAINER_NAME="nextcloud-redis"
+CACHE_CONTAINER_NAME="nextcloud-valkey"
 DC_CALL="${DC} ${DC_COMMAND} ${NEXTCLOUD_CONTAINER_NAME}"
 
-config_redis() {
-	echo "Configure Redis connection to ${REDIS_CONTAINER_NAME}:6379"
+config_valkey() {
+	echo "Configure Valkey connection to ${CACHE_CONTAINER_NAME}:6379"
 	${DC_CALL} occ config:system:set redis port --value=6379 --type=integer
-	${DC_CALL} occ config:system:set redis host --value=${REDIS_CONTAINER_NAME} --type=string
-	echo "Configure Memcache Backend to Redis"
+	${DC_CALL} occ config:system:set redis host --value=${CACHE_CONTAINER_NAME} --type=string
+	echo "Configure Redis-compatible Memcache backend via Valkey"
 	${DC_CALL} occ config:system:set memcache.distributed --value='\OC\Memcache\Redis' --type=string
 	${DC_CALL} occ config:system:set memcache.locking --value='\OC\Memcache\Redis' --type=string
 	${DC_CALL} occ config:system:set memcache.local --value='\OC\Memcache\APCu' --type=string
@@ -62,13 +62,14 @@ show_help() {
 	echo "--app-list-shipped - List installed shipped applications"
 	echo "--app-list-notshipped - List installed not shipped applications"
 	echo "--configure-smtp-host - Configure SMTP server to $(hostname -f):25"
-	echo "--configure-redis - Configure Memcache Backend to Redis"
+	echo "--configure-valkey - Configure Redis-compatible Memcache backend via Valkey"
+	echo "--configure-redis - Deprecated alias for --configure-valkey"
 	echo "--configure-https - Configure https as default protocol"
 	echo "--configure-default-phone-region - Configure DE as default phone region"
 	echo "--configure-database-missing - Add missing database structures like indexes, keys and columns"
 	echo "--configure-mail-domain - Configure mail domain to first trusted domain"
 	echo "--configure-maintenance-window-start - Configure maintenance window start to '1'"
-	echo "--bootstrap - Alias for --configure-redis, --configure-https, --configure-default-phone-region, --configure-database-missing, --configure-database-missing, --configure-mail-domain and --configure-maintenance-window-start"
+	echo "--bootstrap - Alias for --configure-valkey, --configure-https, --configure-default-phone-region, --configure-database-missing, --configure-mail-domain and --configure-maintenance-window-start"
 }
 
 check_arg() {
@@ -140,8 +141,8 @@ case "$1" in
 		${DC_CALL} occ config:system:set mail_smtphost --value=$(hostname -f)
 		${DC_CALL} occ config:system:set mail_smtpport --value=25
 		;;
-	--configure-redis)
-		config_redis
+	--configure-valkey|--configure-redis)
+		config_valkey
 		;;
 	--configure-https)
 		config_https
@@ -159,7 +160,7 @@ case "$1" in
 		config_maintenance_window_start
 		;;
 	--bootstrap)
-		config_redis
+		config_valkey
 		config_https
 		config_default_phone_region
 		config_mail_domain
